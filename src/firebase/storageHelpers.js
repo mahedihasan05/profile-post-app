@@ -1,12 +1,14 @@
-import { storage } from './firebaseConfig';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { app } from './firebaseConfig';
 
-export const uploadImage = async (uri, path) => {
+const storage = getStorage(app);
+
+export async function uploadImage(uri, folder) {
   const response = await fetch(uri);
   const blob = await response.blob();
 
-  const imageRef = ref(storage, path);
-  await uploadBytes(imageRef, blob);
+  const fileRef = ref(storage, `${folder}/${Date.now()}.jpg`);
+  await uploadBytes(fileRef, blob);
 
-  return await getDownloadURL(imageRef);
-};
+  return await getDownloadURL(fileRef);
+}
